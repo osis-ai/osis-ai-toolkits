@@ -26,7 +26,7 @@ description: >
 |---|---|
 | 用户插件 | `~/.osisai/plugins/`(`plugins.json` + `requirements.txt` + 各插件目录) |
 | 用户 skill | `~/.osisai/.agents/skills/<name>/` |
-| 官方 skill | 安装包内,只读 |
+| 官方 skill | 安装包内,只读(OSIS-AI v2:`$OSIS_PACK/skills/<name>`,环境变量 `OSIS_PACK` 指向安装包的 `.agents`) |
 
 **同名覆盖=整份替换,不是按文件合并。** 用户目录一旦出现 `<name>`,运行时只用这一份,官方同名里的 `references/`、`scripts/` 等**不会**补缺。因此改官方 skill 必须先把官方整目录复制到用户态,再改副本。复制用 `Path.resolve()` 拷真实文件,不要拷成链接。找不到官方目录就 `ls`,不要猜盘符。
 
