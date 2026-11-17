@@ -14,32 +14,43 @@ osis-ai-toolkits/
 ├── kimi.plugin.json                      Kimi Code manifest(从仓库根安装,MCP 内联)
 └── plugins/osis/
     ├── plugin.json            Codex 便携 manifest
-    ├── mcp.json               Codex MCP 配置(osis + weknora + mct2osis)
+    ├── mcp.json               Codex MCP 配置(osis + osis-skills)
     ├── .claude-plugin/plugin.json  Claude Code manifest
     ├── .mcp.json              Claude Code MCP 配置(同上,格式不同)
     ├── .qoder-plugin/plugin.json   Qoder manifest(MCP 内联)
     ├── .minimax-plugin/plugin.json MiniMax Code manifest(skills 逐个列出)
     ├── osis.mcp.json          MiniMax Code MCP 配置
-    ├── skills/                领域 skill 唯一源:各宿主共用,
-    │   ├── osis-engine/       ┐ osis-skill-enhance 的 .agents/skills
-    │   ├── osis-bridge-*/     │ 是指向这里的本地联接
+    ├── skills/                各宿主共用;osis-skill-enhance 的 .agents/skills 是指向这里的本地联接
+    │   ├── osis-engine/       ┐ 建模 skill 的桩(只有 SKILL.md),正文和模板在
+    │   ├── osis-bridge-*/     │ osis-skill-server 仓库,经 osis-skills MCP 取
     │   ├── osis-module-*/     │
-    │   └── ...                ┘
+    │   ├── osis-edit-hmid/    ┘
+    │   └── ...                本地 skill:评测、验算、计算书、定制、python-helper、截图检查
     ├── README.md
     └── tests/                 manifest 校验
 ```
 
 marketplace 名称（`osis-ai-toolkits`）与 plugin slug（`osis`）发布后保持稳定，不要改。
 
-各宿主的 MCP 配置只差格式，命令都是 `cmd /c %USERPROFILE%\.osisai\.venv\Scripts\python.exe -P -m <模块>`，不依赖插件路径变量（测试校验各份与 `.mcp.json` 一致）。weknora 的 key 先读环境变量 `OSIS_WEKNORA_API_KEY`，没有再读 `python -m weknora_mcp_server --set-key` 存的本机 DPAPI 加密 key，都没有也能启动；mct2osis（代理源码在 `osis-mct2osis-mcp` 仓库）用 OSIS 客户端的登录 token（`%TEMP%\osis_session.dat`），没有再读 `OSIS_MCT2OSIS_AUTHORIZATION`。ZCode、WorkBuddy 兼容 Claude 插件格式，不另写配置。
+各宿主的 MCP 配置只差格式，命令都是 `cmd /c %USERPROFILE%\.osisai\.venv\Scripts\python.exe -P -m <模块>`，不依赖插件路径变量（测试校验各份与 `.mcp.json` 一致）。osis-skills(客户端源码在 `osis-skill-server` 仓库的 `client/`)连 `https://ai.osisbim.com/skills/mcp`,用 OSIS 客户端的登录 token(`%TEMP%\osis_session.dat`),没有再读 `OSIS_SKILLS_AUTHORIZATION`。ZCode、WorkBuddy 兼容 Claude 插件格式，不另写配置。
 
 ## 更新领域 skill
 
-领域 skill 的唯一源就是本仓库的 `plugins/osis/skills/`，直接在这里改、在这里提交。
+- 建模 skill(`osis-engine`、`osis-bridge-*`、`osis-module-*`、`osis-edit-hmid`)和模板、构造评分器的唯一源是 `osis-skill-server` 仓库(不公开)的 `content/skills/`,在那边改、提交、`deploy/deploy.sh` 上线。本仓库公开,只放桩;那边改了 frontmatter(name / description)后,用它的 `stubs/build.py content/skills <本仓库>/plugins/osis/skills <skill 名>` 重新生成桩再提交。测试会拦下桩目录里多出的文件。
+- 其余本地 skill 的唯一源就是本仓库的 `plugins/osis/skills/`，直接在这里改、在这里提交。
 
 `osis-skill-enhance`（训练 / 评测工作台）不再存 skill：它的 `.agents/skills` 是指向这里的本地目录联接（不进 git），
 两仓库须同级检出，首次检出后在那边跑一次 `python scripts/link_skills.py`。那边的训练、评测、`sync_model_conformance.py`
 读写的都是本仓库这份，改动记得回到本仓库提交。
+
+## 写 SKILL
+
+- 工程师说的是"建桥 / 做桥 / 出一座桥"，即使实际是在已有桥上改。description 的触发词用这种说法，不放"改桥 / 改跨径 / 换钢束 / 局部修改"之类，否则 LLM 会走错流程。
+- description 只负责让 LLM 知道该加载这个 skill：保持简短（约 150–200 字），不写精确匹配 / 近邻套用 / 从零建模这些内部机制，它们写在正文里。
+- 分层：engine 写流程（任务分类、完整建模的 3 档交付、与 OSIS 交互、失败定位）；桥型 skill 写工程方案和模板（本桥型 3 档怎么落地、模板匹配规则）；module skill 只写 API 和约束，不写流程。3 档的说明只出现在 engine 和桥型 skill 里。
+- 任务分 4 类：完整建模、局部修改、求解 / 查询、失败修复。3 档是完整建模内部的交付方式，不替代任务分类。
+- 不写会随模板库变化而过时的话（"现有 13 个模板""本桥型暂无模板""某模板有 bug"），写成"以模板清单（`template_list`）/ 所选模板 `_N` 为准"。模板本身的问题报告给用户，不写进 SKILL。
+- 一件事只说一遍：标题、表格里已经说过的，后面不要再用"核心原则"之类重复。
 
 ## 发布新版本
 
@@ -53,19 +64,24 @@ marketplace 名称（`osis-ai-toolkits`）与 plugin slug（`osis`）发布后�
 - Codex：`codex plugin marketplace upgrade` 会一并更新已装插件；本地目录 marketplace 需重新 `codex plugin add`。
 - 两家都不能直接装 zip，只接受目录 / git / GitHub 源。
 
+同步到 OSIS 安装包并打包：`D:\tmp\toolkits-2.0.1\pack.py <toolkits 仓库> <安装包>\opencodev2\.xskill\skill <输出 zip>`。它把 `plugins/osis/skills` 下被 git 跟踪的文件按工作区原样（CRLF）复制过去，并打成 zip。不要用 `git archive`，它输出 LF。
+
 ## 测试
 
 ```bat
 %USERPROFILE%\.osisai\.venv\Scripts\python.exe -m pytest plugins/osis/tests -q
 ```
 
-覆盖：marketplace 结构、各宿主 manifest 字段、各宿主 MCP 配置与 `.mcp.json` 一致、五处版本号一致、MiniMax skills 列表与目录一致、端口全仓一致性、Skill 完整性；若本机服务正在运行，额外验证 MCP 可连。
+没有那个 venv 时用 uv：`D:/uv/uv.exe run --no-project --with pytest --with pyyaml --with httpx python -m pytest plugins/osis/tests -q`
+
+覆盖：marketplace 结构、各宿主 manifest 字段、各宿主 MCP 配置与 `.mcp.json` 一致、五处版本号一致、MiniMax skills 列表与目录一致、端口全仓一致性、Skill 完整性、建模 skill 只有桩；`test_tendon_steel.py` 要用同级 `osis-skill-server` 仓库里的模板，没有就跳过；若本机服务正在运行，额外验证 MCP 可连。
 
 ## 相关仓库
 
 | 仓库 | 职责 |
 |---|---|
-| `osis-ai-toolkits`（本仓库） | MCP 配置、Skill、各宿主插件 manifest |
+| `osis-ai-toolkits`（本仓库） | MCP 配置、本地 Skill 和建模 skill 的桩、各宿主插件 manifest |
+| `osis-skill-server` | 建模 skill 正文、模板、构造评分的远程 MCP 服务和本地客户端 `osis_skill_client` |
 | `osis-skill-enhance` | skill 训练 / 评测工作台（`.agents/skills` 联接到本仓库） |
 | `osis-broker` | 本机 MCP 服务端：实例注册、代理、MCP Server、API 文档检索、WebUI |
 | `osis-python-runtime` | `runtime-bootstrap`：准备 `~/.osisai/.venv` |

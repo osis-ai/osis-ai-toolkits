@@ -2,7 +2,7 @@
 name: osis-python-helper
 description: >
   pyosis 用法要点与查签名看不出来的坑。生成 pyosis 代码、解决 pyosis 报错、开发调用 pyosis 的独立 Python 项目时使用。
-  具体签名/参数用 OSIS MCP 的 api_glob / api_grep / api_read 现场查,不要凭印象写,不要去知识库查 API。
+  具体签名/参数用 OSIS MCP 的 api_glob / api_grep / api_read 现场查,不要凭印象写。
   禁止默认通读 manager.py;api_* 不够或需看实现细节时再打开源码。
 ---
 

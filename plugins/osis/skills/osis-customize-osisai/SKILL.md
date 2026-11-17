@@ -132,6 +132,8 @@ python <skill_dir>/scripts/register_plugin.py add \
 
 用户说某 skill 不好用、规则错了、要改官方流程时,**不要**改安装包里的正文。
 
+**建模 skill 不能整份复制**:`osis-engine`、`osis-bridge-*`、`osis-module-*`、`osis-edit-hmid` 的正文和模板在 OSIS skill 服务器上,本地只有一个调 `skill_read` 的桩;复制桩改不了规则,把正文抄成同名用户 skill 也会丢掉 references 和模板。用户要改这些 skill 的规则时,新建一个**不同名**的用户 skill(§创建 skill)只写要改的那几条,description 写清在什么场景和哪个官方 skill 一起加载;规则本身有错的,建议用户反馈给 OSIS。下面的步骤只用于其余本地 skill。
+
 ### 步骤
 
 1. **确认 skill 名 `<name>`**(目录名,如 `osis-engine`)。不确定就先 `ls` 官方目录,不要猜。
@@ -165,19 +167,20 @@ print(dst)
 
 ## 模型入库
 
-用户觉得当前桥建得好、希望以后基于它再改:把这份模型加入**该桥型 skill 的模板库**。复制到用户态,再加一个模板。不要只把 `.out` 丢进模板库;官方查库 `ls` 的是目录,复制的是 `prep`。不要写安装包。
+用户觉得当前桥建得好、希望以后基于它再改:把这份模型存成**用户模板**。建模时 `osis-engine` §模板优先策略会先找用户模板,再取官方模板。不要只把 `.out` 存进去;套用模板复制的是 `prep`。不要写安装包。
+
+用户模板目录:`%USERPROFILE%\.osisai\templates\<桥型 skill 名>\<模板名>\`。
 
 ### 步骤
 
-1. **确认当前已打开的 OSIS 项目**;路由桥型 → 官方 skill 名(如 `osis-bridge-rigid-frame-box`)。不确定就 `ls` 官方/已加载的 bridge skills,不要猜。
+1. **确认当前已打开的 OSIS 项目**;路由桥型 → 桥型 skill 名(如 `osis-bridge-rigid-frame-box`)。拿不准就问用户,不要猜。
 2. **导出**:界面手建的模型可能还没进 `py/`。入库以现网模型为准时:
    ```bash
    python -c "from pyosis import OSISEngine; OSISEngine().sync_apdl(force_export=True)"
    ```
    把界面模型写进当前项目 `py/prep/`。失败则停,不要拿过期 py 入库。
-3. **按 §改官方 skill**:用户态还没有该 `<name>` 就整目录复制到 `~/.osisai/.agents/skills/<name>/`(`Path.resolve()` 拷真实文件,不要拷成链接);已有用户副本只改副本。
-4. **模板目录名**:参考该桥型现有命名(如 `变截面连续刚构-86+160+86-双肢`)。有画像用画像里的跨径/桥型拼;没有就请用户给短名。与已有目录同名须先问用户覆盖还是换名。
-5. **拷产物**(必须与官方模板同构;不要只拷 `.out`;不要拷 `image/` `Check/` `Result/` `secmesh/` 等 OSIS 自动目录):
+3. **模板名**:参考官方模板的命名(osis-skills MCP 的 `template_list(bridge=<桥型 skill 名>)` 列出,如 `变截面连续刚构-86+160+86-双肢`)。有画像用画像里的跨径/桥型拼;没有就请用户给短名。用户模板目录里已有同名的,先问用户覆盖还是换名。
+4. **拷产物**(与官方模板同构;不要只拷 `.out`;不要拷 `image/` `Check/` `Result/` `secmesh/` 等 OSIS 自动目录):
    ```
    <模板名>/
      项目画像.md
@@ -185,8 +188,8 @@ print(dst)
        _0_engine.py … _10_stage.py
        main.py
    ```
-   把当前项目的 `py/prep/`(及项目根 `项目画像.md`,有则拷)拷到用户 skill 副本 `references/templates/<目录名>/`。
-6. 提醒:下次会话才加载用户覆盖层。完工报告:桥型 skill、模板路径、是否新建了用户副本、`sync_apdl` 是否成功。
+   把当前项目的 `py/prep/`(及 `py/项目画像.md`,有则拷)拷到用户模板目录。
+5. 完工报告:桥型 skill、模板路径、`sync_apdl` 是否成功。
 
 ## 创建 skill
 

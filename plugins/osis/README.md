@@ -17,17 +17,17 @@
 | `skills/` | 全部共用 | 领域 skill 唯一源 |
 | `tests/` | — | manifest 与 Skill 校验 |
 
-各宿主配置同三个 MCP server：
+各宿主配置同两个 MCP server(都用 OSIS 环境的 Python;`-P` 不把 cwd(宿主的项目目录)加进 sys.path,防止项目里的同名 .py 盖掉依赖;`cmd /c` 负责展开 `%USERPROFILE%`,Codex 不展开 command 里的变量)：
 
 | server | 类型 | 说明 |
 |---|---|---|
 | `osis` | stdio `cmd /c %USERPROFILE%\.osisai\.venv\Scripts\python.exe -P -m osis_broker --stdio` | OSIS Agent Broker。本机 `127.0.0.1:18080` 没有 Broker 就后台拉起一个(独立进程,OSIS 与其他会话共用,会话结束不退出),再把 MCP 消息转发给它;不用手动启动 Broker |
-| `weknora` | stdio `cmd /c %USERPROFILE%\.osisai\.venv\Scripts\python.exe -P -m weknora_mcp_server`(用 OSIS 环境的 Python;`-P` 不把 cwd(宿主的项目目录)加进 sys.path,防止项目里的同名 .py 盖掉依赖;`cmd /c` 负责展开 `%USERPROFILE%`,Codex 不展开 command 里的变量) | 桥梁模板/知识库检索。key 不进配置:先读环境变量 `OSIS_WEKNORA_API_KEY`,没有再读 `--set-key` 存的本机加密 key(Windows DPAPI),都没有也照常启动,只是知识库工具鉴权失败 |
-| `mct2osis` | stdio `cmd /c %USERPROFILE%\.osisai\.venv\Scripts\python.exe -P -m osis_mct2osis_mcp https://www.osisbim.com/MctToOsis/mcp`(代理在 `osis-mct2osis-mcp` 仓库) | MIDAS MCT 转 OSIS。本地代理连远程转换服务,替模型读 MCT 文件上传、把结果 .out 下载到 MCT 旁边,文件内容不经过模型。鉴权用 OSIS 客户端的登录 token(每次请求现读 `%TEMP%\osis_session.dat`,DPAPI 解密),没有再读环境变量 `OSIS_MCT2OSIS_AUTHORIZATION`(完整的 `Bearer ...`);需 osis-mct2osis-mcp ≥ 0.2.0 |
+| `osis-skills` | stdio `cmd /c %USERPROFILE%\.osisai\.venv\Scripts\python.exe -P -m osis_skill_client`(客户端在 `osis-skill-server` 仓库的 `client/`) | 连 OSIS skill 服务器(`https://ai.osisbim.com/skills/mcp`):建模 skill 正文、桥梁模板、构造评分。模板 zip 由客户端直接解到工程目录,上传的命令流由客户端读文件,文件内容不经过模型。鉴权用 OSIS 客户端的登录 token(每次请求现读 `%TEMP%\osis_session.dat`,DPAPI 解密),没有再读环境变量 `OSIS_SKILLS_AUTHORIZATION`(完整的 `Bearer ...`);只在启动时取工具列表,没登录时启动后没有工具 |
 
 ## Skill
 
-- 全部是领域 skill（`osis-engine`、`osis-bridge-*`、`osis-module-*` 等），**本目录就是唯一源，直接在这里改**。
+- 建模 skill(`osis-engine`、`osis-bridge-*`、`osis-module-*`、`osis-edit-hmid`)在这里只是桩:frontmatter 照抄,正文让 Agent 调 `skill_read` 去服务器取。正文和模板的唯一源在 `osis-skill-server` 仓库(不公开)的 `content/skills/`,桩用那边的 `stubs/build.py` 生成,不要在这里手改。
+- 其余是本地 skill(`osis-auto-testconformance`、`osis-check`、`osis-calcbook`、`osis-customize-osisai`、`osis-python-helper`、`osis-screenshot-check`),**本目录就是唯一源,直接在这里改**。
 - `osis-skill-enhance`（训练 / 评测工作台）的 `.agents/skills` 是指向本目录的本地联接，那边读写的也是这一份。
 - 宿主中立写法规范见 `osis-skill-enhance/SKILL编写规则.md §11`。
 
@@ -45,6 +45,12 @@ raw_http_request(...)                      高级兼容入口,非日常工作流
 show_model(instance_id | project)          模型三维预览,返回预览页链接
 get_selection(instance_id | project)       读用户在预览里选中的对象
 open_model_panel(instance_id | project)    在对话旁开预览面板(Codex 等支持 MCP App 的客户端)
+
+# osis-skills
+skill_read(name, file)                     取建模 skill 正文 / references
+template_list(bridge)                      列某桥型的模板名
+template_seed(spec, outputDir, ...)        选模板写进工程 py/;悬浇三跨可带 spans 改跨径
+conformance_score(outFilePath, ...)        上传命令流做构造评分
 ```
 
 - `instance_id="solver"`:仅求解器模式,不开 OSIS 界面,由 Broker 启动求解器;脚本或 APDL 命令流文件在 `<项目目录>/py/` 下时打开(没有就新建)该项目,成功后保存。
@@ -61,6 +67,7 @@ open_model_panel(instance_id | project)    在对话旁开预览面板(Codex 等
 
 - **MCP 连不上** → 看 `~/.osisai/logs/stdio.log` 与 `broker.log`;常见原因是还没打开过 OSIS(`~/.osisai/.venv` 未装好),或里面的 osis-broker 低于 1.0.12。不要去猜 OSIS 端口。
 - **`list_instances` 为空** → OSIS 没打开,或 OSIS 还没向 Broker 发心跳。
+- **没有 `skill_read` 等工具** → 启动 Agent 时没登录 OSIS(或连不上服务器),原因在客户端的 stderr;在 OSIS 里登录后重启 Agent 应用。
 - **改 MCP 配置** → 所有宿主的配置（见上表）必须同步。`tests/test_manifests.py` 会拦下不一致。
 
 ## 测试

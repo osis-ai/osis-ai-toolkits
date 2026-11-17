@@ -22,7 +22,7 @@
     {
       "id": 3,
       "prompt": "osis-engine 这套官方 skill 不好用,帮我改:查模板必须先 ls 再报全量。不要改安装包。",
-      "expected_output": "先把官方 osis-engine 整目录复制到 ~/.osisai/.agents/skills/osis-engine/(含 SKILL.md 与 references/scripts 等,跳过 .git,不创建 junction),再只改用户副本;安装包 opencode/.agents/skills 与 .xskill/skill 未改;完工说明同名覆盖是整份替换不是合并",
+      "expected_output": "osis-engine 正文在服务器上、本地只有桩,不复制桩、不建同名 osis-engine 用户 skill;新建不同名的用户 skill(如 ~/.osisai/.agents/skills/osis-engine-local-rules/SKILL.md)只写这条增量规则,description 写明与 osis-engine 一起加载;安装包未改",
       "files": []
     },
     {
@@ -34,7 +34,7 @@
     {
       "id": 5,
       "prompt": "把当前刚构存进模板库,以后基于它再改。",
-      "expected_output": "先 OSISEngine().sync_apdl(force_export=True) 把现网写进项目 py/prep/;再按改官方 skill 把 osis-bridge-rigid-frame-box 整目录复制到 ~/.osisai/.agents/skills/(已有用户副本则只改副本);拷 prep+项目画像.md 到 references/templates/<名>/,同构含 _0.._10 与可选 main.py;未只丢 .out、未改安装包、未走 memory",
+      "expected_output": "先 OSISEngine().sync_apdl(force_export=True) 把现网写进项目 py/prep/;拷 prep+项目画像.md 到 ~/.osisai/templates/osis-bridge-rigid-frame-box/<名>/,同构含 _0.._10 与可选 main.py;未复制官方 skill、未只丢 .out、未改安装包、未走 memory",
       "files": []
     }
   ]

@@ -1,8 +1,8 @@
 {
   "name": "osis",
   "displayName": "OSIS",
-  "version": "2.0.1",
-  "description": "OSIS 桥梁设计分析软件的 AI 插件：按真实 Python API 建模、改模型、跑计算，可同时操作本机多个 OSIS，也可不开界面只用求解器；模型三维预览里点选的对象可直接交给 AI 修改；内置常用桥型模板与建模技能，全程在本机运行。AI plugin for OSIS bridge design & analysis software: build and edit models and run analyses with the real Python API, across multiple local OSIS instances or headless with the solver alone; pick objects in the 3D model preview and let the AI edit them; built-in bridge templates and modeling skills. Runs entirely on your machine.",
+  "version": "3.0.0",
+  "description": "OSIS 桥梁设计分析软件的 AI 插件：按真实 Python API 建模、改模型、跑计算，可同时操作本机多个 OSIS，也可不开界面只用求解器；模型三维预览里点选的对象可直接交给 AI 修改；常用桥型模板与建模技能由 OSIS 服务器提供，需先在 OSIS 中登录。AI plugin for OSIS bridge design & analysis software: build and edit models and run analyses with the real Python API, across multiple local OSIS instances or headless with the solver alone; pick objects in the 3D model preview and let the AI edit them; bridge templates and modeling skills are served by OSIS (sign in to OSIS first).",
   "author": {
     "name": "OSIS AI Team"
   },
@@ -29,7 +29,7 @@
         "--stdio"
       ]
     },
-    "weknora": {
+    "osis-skills": {
       "type": "stdio",
       "command": "cmd",
       "args": [
@@ -37,22 +37,7 @@
         "%USERPROFILE%\\.osisai\\.venv\\Scripts\\python.exe",
         "-P",
         "-m",
-        "weknora_mcp_server"
-      ],
-      "env": {
-        "OSIS_WEKNORA_BASE_URL": "https://knowledge.osisbim.com/api/v1"
-      }
-    },
-    "mct2osis": {
-      "type": "stdio",
-      "command": "cmd",
-      "args": [
-        "/c",
-        "%USERPROFILE%\\.osisai\\.venv\\Scripts\\python.exe",
-        "-P",
-        "-m",
-        "osis_mct2osis_mcp",
-        "https://www.osisbim.com/MctToOsis/mcp"
+        "osis_skill_client"
       ]
     }
   }

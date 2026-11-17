@@ -1,6 +1,6 @@
 # OSIS AI Toolkits
 
-让 Codex、Claude Code、WorkBuddy 等 Agent 直接操作 [OSIS 桥梁设计分析软件](https://www.osisbim.com/osis/home/) 的插件。全程在本机运行，模型数据不出本机。
+让 Codex、Claude Code、WorkBuddy 等 Agent 直接操作 [OSIS 桥梁设计分析软件](https://www.osisbim.com/osis/home/) 的插件。建模技能和桥梁模板从 OSIS 服务器获取，需先在 OSIS 中登录；构造评分会把模型命令流上传到 OSIS 服务器评分，其余都在本机运行。
 
 安装后，可以直接对 Agent 说：
 
@@ -18,13 +18,14 @@
   - Codex 桌面版：左侧栏「更多」里有 **OSIS**；让 Agent 显示模型时，它会在对话旁打开预览面板。
   - 其他客户端：用客户端自带的浏览器（内置浏览器、网页预览窗口等）或本机浏览器打开 <http://127.0.0.1:18080/>；让 Agent 显示模型时，它会给出预览页链接。
 - **选中对象交给 Agent**：在预览里点选节点、单元，或在对象树里选截面、材料、荷载等，Agent 能读到你选了什么，直接说"修改当前选中截面的偏心为底"即可。刷新预览后选中状态保留。
-- **桥梁领域技能**：常见桥型的建模模板、模块化建模、验算和计算书等流程。
+- **桥梁领域技能**：常见桥型的建模模板、模块化建模、构造与受力评分、验算和计算书等流程。建模技能、模板和构造评分在 OSIS 服务器上，用当前 OSIS 账号的登录凭证，不用配 key。
 
 ## 使用前提
 
 - OSIS 版本 **> 5.01**
 - 使用时 OSIS 已打开（或求解器已得到授权）
-- OSIS 的 Python 环境 `%USERPROFILE%\.osisai\.venv` 里装有 osis-broker **≥ 1.1.8**（随 OSIS 安装）
+- OSIS 的 Python 环境 `%USERPROFILE%\.osisai\.venv` 里装有 osis-broker **≥ 1.1.8** 和 osis-skill-client **≥ 0.1.0**（随 OSIS 安装）
+- 在 OSIS 里登录过（建模技能、模板和构造评分要用）。登录后要重启 Agent 应用才能用上
 
 > **首次使用前，先打开一次 OSIS，等它自动装好 Python 环境（`%USERPROFILE%\.osisai\.venv`）再启用本插件。**
 
@@ -108,7 +109,7 @@ codex plugin add osis@osis-ai-toolkits
    - 豆包：技能 · 连接器 · 伙伴 → 我的技能 → 新建 → 上传技能，逐个上传 `plugins\osis\skills` 下的技能目录。
 2. MCP：
    - Trae：设置 → MCP → 添加 → 手动配置，粘贴下面的 JSON。
-   - 豆包：技能 · 连接器 · 伙伴 → 新建 → 新建自定义连接器，传输类型选 STDIO，按下面 JSON 每个 server 各建一个（命令 `cmd`，参数和环境变量照填）。
+   - 豆包：技能 · 连接器 · 伙伴 → 新建 → 新建自定义连接器，传输类型选 STDIO，按下面 JSON 每个 server 各建一个（命令 `cmd`，参数照填）。
 
 ```json
 {
@@ -117,14 +118,9 @@ codex plugin add osis@osis-ai-toolkits
       "command": "cmd",
       "args": ["/c", "%USERPROFILE%\\.osisai\\.venv\\Scripts\\python.exe", "-P", "-m", "osis_broker", "--stdio"]
     },
-    "weknora": {
+    "osis-skills": {
       "command": "cmd",
-      "args": ["/c", "%USERPROFILE%\\.osisai\\.venv\\Scripts\\python.exe", "-P", "-m", "weknora_mcp_server"],
-      "env": { "OSIS_WEKNORA_BASE_URL": "https://knowledge.osisbim.com/api/v1" }
-    },
-    "mct2osis": {
-      "command": "cmd",
-      "args": ["/c", "%USERPROFILE%\\.osisai\\.venv\\Scripts\\python.exe", "-P", "-m", "osis_mct2osis_mcp", "https://www.osisbim.com/MctToOsis/mcp"]
+      "args": ["/c", "%USERPROFILE%\\.osisai\\.venv\\Scripts\\python.exe", "-P", "-m", "osis_skill_client"]
     }
   }
 }
@@ -171,17 +167,3 @@ codex plugin marketplace remove osis-ai-toolkits      :: 可选
 ```
 
 其他平台在各自的插件管理页卸载。
-
-## 可选：知识库与 MCT 转换
-
-- 知识库：插件自带桥梁模板；自带模板里找不到时，会再查 WeKnora 知识库。
-- MCT 转换：把 MIDAS 的 MCT 模型转成 OSIS 模型。**在 OSIS 里登录过即可使用**，自动使用当前 OSIS 账号的登录凭证，不用配 key（需要 OSIS Python 环境里的 osis-mct2osis-mcp ≥ 0.2.0）。
-
-知识库要向管理员要访问 key，设成 Windows 环境变量 `OSIS_WEKNORA_API_KEY`：
-
-- 开始菜单搜「编辑系统环境变量」→ 环境变量 → 新建，变量名 `OSIS_WEKNORA_API_KEY`，值填 key；
-- 或在命令行执行 `setx OSIS_WEKNORA_API_KEY 你的key`。
-
-设好后**完全退出并重开** Agent 应用（Claude Code、Codex、ZCode 等），新值才会生效。
-
-不设置插件也能正常打开，只是对应功能用不了。

@@ -1,4 +1,4 @@
-"""受力评分:在临时工程里求解,用几个结果判断模型受力上有没有大错。与构造评分(test_conformance.py)并列。
+"""受力评分:在临时工程里求解,用几个结果判断模型受力上有没有大错。与构造评分(服务器上的 conformance_score)并列。
 
 不动用户的模型:把模型导出到临时工程 <scratch>/model,在仅求解器模式下重建、改施工阶段、求解、读结果。
 分三步跑(前两步连的 OSIS 实例不同,所以合不成一步):
@@ -14,13 +14,14 @@
     stage  施工阶段档:保留施工阶段,算到成桥为止(去掉徐变十年和运营阶段)。加评 D6 成桥应力、D7 施工阶段应力
     full   完整档:全部阶段原样求解。加评 D8 长期应力(徐变十年后)
 
-退出码同 test_conformance.py:0 = 总分 ≥ 0.5;1 = 总分 < 0.5;2 = 没评成。
+退出码:0 = 总分 ≥ 0.5;1 = 总分 < 0.5;2 = 没评成。
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import time
@@ -115,7 +116,7 @@ def metrics(data: dict) -> dict:
 
 
 def judge(m: dict, tier: str, grade: int | None, prestressed: bool = True) -> list[dict]:
-    """指标 → 分项 [{dim, name, score, value, reason, advice}]。阈值来由见 评分说明.md「受力评分」。"""
+    """指标 → 分项 [{dim, name, score, value, reason, advice}]。阈值来由见 SKILL.md §受力评分。"""
     items = []
 
     def add(dim: str, score: float, value: str, reason: str = "", advice: str = "") -> None:
@@ -343,9 +344,35 @@ def _clean(scratch: Path) -> None:
         path.unlink(missing_ok=True)
 
 
-def prepare(args: argparse.Namespace) -> int:
-    from model_conformance.common import _scan_concrete_grade, collect_python_files
+_MATERIAL_CALL = re.compile(r"material\.create\(([^)]*)\)", re.IGNORECASE)
+_CONC_GRADE = re.compile(r'"C(\d{2})"')
 
+
+def _concrete_grade(py: Path) -> int | None:
+    """主梁混凝土等级(启发式):材料文件里 CONC 类型的最大 C 等级,主梁一般取最高。"""
+    grades = [
+        int(g)
+        for f in py.rglob("*.py")
+        if "material" in f.name or "_3_" in f.name
+        for m in _MATERIAL_CALL.finditer(f.read_text(encoding="utf-8"))
+        if '"CONC"' in m.group(1).upper()
+        for g in _CONC_GRADE.findall(m.group(1))
+    ]
+    return max(grades, default=None)
+
+
+def _export_model(out: Path) -> None:
+    """OSIS 当前模型 → out/OSIS.out(求解器命令流)→ out/py/prep(pyosis.transfer 转回的代码)。"""
+    from pyosis import OSISEngine
+    from pyosis.transfer.out_to_python import write_prep_outputs
+
+    prep = out / "py" / "prep"
+    prep.mkdir(parents=True, exist_ok=True)  # OSIS 不自己建目录
+    OSISEngine().export_apdl(str(out / "OSIS.out"))
+    write_prep_outputs(out / "OSIS.out", prep)
+
+
+def prepare(args: argparse.Namespace) -> int:
     try:
         scratch, name = _scratch(args)
         _clean(scratch)
@@ -357,13 +384,12 @@ def prepare(args: argparse.Namespace) -> int:
             shutil.copytree(args.candidate_dir / "prep", model / "py" / "prep",
                             ignore=shutil.ignore_patterns("__pycache__"))
         else:
-            from test_conformance import _export_model
             _export_model(model)
     except Exception as exc:  # noqa: BLE001
         print(f"[error] 准备临时工程失败: {type(exc).__name__}: {exc};先确认模型已写回 OSIS(跑过 prep/main.py)",
               file=sys.stderr)
         return 2
-    grade = args.concrete_grade or _scan_concrete_grade(collect_python_files(model / "py"))
+    grade = args.concrete_grade or _concrete_grade(model / "py")
     argv = [str(Path(__file__).resolve()), "--run", str(model / "py"), "--tier", args.tier, "--name", name,
             "--timeout", str(args.timeout), "--is-prestressed", str(args.is_prestressed)]
     if grade:
