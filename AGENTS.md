@@ -64,7 +64,7 @@ marketplace 名称（`osis-ai-toolkits`）与 plugin slug（`osis`）发布后�
 - Codex：`codex plugin marketplace upgrade` 会一并更新已装插件；本地目录 marketplace 需重新 `codex plugin add`。
 - 两家都不能直接装 zip，只接受目录 / git / GitHub 源。
 
-同步到 OSIS 安装包并打包：`D:\tmp\toolkits-2.0.1\pack.py <toolkits 仓库> <安装包>\opencodev2\.xskill\skill <输出 zip>`。它把 `plugins/osis/skills` 下被 git 跟踪的文件按工作区原样（CRLF）复制过去，并打成 zip。不要用 `git archive`，它输出 LF。
+同步到 OSIS 安装包并打包：`D:\tmp\toolkits-2.0.1\pack.py <toolkits 仓库> <安装包>\opencode\.agents\skills <输出 zip>`。它把 `plugins/osis/skills` 下被 git 跟踪的文件按工作区原样（CRLF）复制过去，并打成 zip。不要用 `git archive`，它输出 LF。它只复制不删除，先清空目标目录里的官方 skill，否则旧版留下的文件（如建模 skill 改成桩前的 `references/`）还在。安装包已不用 `.xskill`，skill 直接放在 `.agents\skills`。
 
 ## 测试
 
