@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "osis",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "displayName": "OSIS",
   "description": "操作本机打开的 OSIS 桥梁设计分析软件，或不开界面直接启动 OSIS 求解器：查询 OSIS Python API，执行 Python 与 APDL 命令流，完成建模、修改与计算；在侧边栏或浏览器里查看模型三维预览，点选的对象可直接让 AI 修改。建模技能和桥梁模板从 OSIS 服务器获取（需在 OSIS 中登录）；构造评分会把模型命令流上传到 OSIS 服务器，其余都在本机。Works with OSIS bridge design & analysis software open on your PC, or headless with the OSIS solver: look up the OSIS Python API and run Python or APDL to build, edit and analyze bridges; view the 3D model in the sidebar or a browser and let the AI edit the objects you pick. Modeling skills and bridge templates come from the OSIS server (sign in to OSIS first); construction scoring uploads the model's command stream to it, everything else stays on your machine. OSIS 官网 / Official site: https://www.osisbim.com/osis/home/",
   "author": "OSIS AI Team",
