@@ -52,6 +52,10 @@ marketplace 名称（`osis-ai-toolkits`）与 plugin slug（`osis`）发布后�
 - 不写会随模板库变化而过时的话（"现有 13 个模板""本桥型暂无模板""某模板有 bug"），写成"以模板清单（`template_list`）/ 所选模板 `_N` 为准"。模板本身的问题报告给用户，不写进 SKILL。
 - 一件事只说一遍：标题、表格里已经说过的，后面不要再用"核心原则"之类重复。
 
+## 分支
+
+`next` 开发，`main` 发布(用户从 main 更新、下载 zip)。受力评分暂不对外：发布时 `git checkout main && git merge next && git merge hide-mechanics`。`hide-mechanics` 分支只有一个提交：去掉 `test_mechanics.py` 和它的测试，`osis-auto-testconformance` 只讲构造评分。合过一次以后，这个提交就留在 main 上，以后再合 next 时它还在；冲突的地方保留隐藏写法，跑完测试再 push。
+
 ## 发布新版本
 
 1. 五处版本号一起改：`plugins/osis/plugin.json`、`plugins/osis/.claude-plugin/plugin.json`、`plugins/osis/.qoder-plugin/plugin.json`、`plugins/osis/.minimax-plugin/plugin.json`、`kimi.plugin.json`（测试会校验一致）。增删 skill 时同步 `.minimax-plugin/plugin.json` 的 `skills` 列表。**版本号不变，各宿主都不认为有更新。**
