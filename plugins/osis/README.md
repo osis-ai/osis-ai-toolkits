@@ -41,7 +41,6 @@ api_grep(pattern)                          正则搜签名与 docstring
 api_read(symbol)                           单个 API 全文;歧义列候选
 execute_python(instance_id, code, timeout) 核心:在实例里执行 Python
 execute_apdl(instance_id, script|file)     执行 APDL 命令流(片段或 .sml/.out)
-raw_http_request(...)                      高级兼容入口,非日常工作流
 show_model(instance_id | project)          模型三维预览,返回预览页链接
 get_selection(instance_id | project)       读用户在预览里选中的对象
 open_model_panel(instance_id | project)    在对话旁开预览面板(Codex 等支持 MCP App 的客户端)
