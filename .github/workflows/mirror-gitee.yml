@@ -1,0 +1,22 @@
+# GitHub → Gitee(gitee.com/osis-ai/osis-ai-toolkits)镜像:推 main 立即同步,其他分支每小时同步一次
+name: mirror-gitee
+on:
+  push:
+    branches: [main, next]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: push all branches to gitee
+        env:
+          GITEE_USER: ${{ secrets.GITEE_USER }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          refs=$(git for-each-ref --format='+%(refname):refs/heads/%(refname:lstrip=3)' refs/remotes/origin | grep -v ':refs/heads/HEAD$')
+          git push "https://$GITEE_USER:$GITEE_TOKEN@gitee.com/osis-ai/osis-ai-toolkits.git" $refs --tags --force
