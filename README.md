@@ -79,9 +79,12 @@ codex plugin add osis@osis-ai-toolkits
 
    ![打开添加市场](docs/images/workbuddy-1-open-marketplace.png)
 
-2. 市场源填 `osis-ai/osis-ai-toolkits`，提交：
+2. 在「市场源」中填写以下任一地址，然后点「提交」。**GitHub 访问不稳定时，优先用 Gitee。**
 
-   ![添加市场](docs/images/workbuddy-2-add-marketplace.png)
+   - **Gitee**：填写 `https://gitee.com/osis-ai/osis-ai-toolkits.git`。[打开 Gitee 仓库](https://gitee.com/osis-ai/osis-ai-toolkits)
+   - **GitHub**：填写 `osis-ai/osis-ai-toolkits`。
+
+   ![填写 GitHub 市场源的示例](docs/images/workbuddy-2-add-marketplace.png)
 
 3. 切到 **osis-ai-toolkits** 市场，点 **osis** 卡片上的 **+** 安装：
 
