@@ -31,6 +31,8 @@
 
 ## 安装
 
+如果连不上 GitHub，可以使用 Gitee 仓库 <https://gitee.com/osis-ai/osis-ai-toolkits>。支持 Git 仓库 URL 的客户端可以在添加插件市场时直接填写这个地址，也可以从 Gitee 下载 `main` 分支的 ZIP，按下方的离线安装步骤操作。
+
 ### Claude Code
 
 ```text
@@ -130,7 +132,7 @@ codex plugin add osis@osis-ai-toolkits
 
 适合命令行连不上 GitHub 的电脑。Claude Code 和 Codex 都**不能直接装 zip**，必须先解压：
 
-1. 下载最新版 zip：<https://github.com/osis-ai/osis-ai-toolkits/archive/refs/heads/main.zip>（能上 GitHub 的电脑下好再拷过去也行）。
+1. 下载 `main` 分支的 ZIP。可直接从 [GitHub 下载](https://github.com/osis-ai/osis-ai-toolkits/archive/refs/heads/main.zip)，也可以打开 [Gitee 仓库](https://gitee.com/osis-ai/osis-ai-toolkits)，切到 `main` 分支后下载 ZIP。
 2. 解压到**固定位置**，如 `D:\`，得到 `D:\osis-ai-toolkits-main`（之后更新要覆盖到同一目录，别删）。
 3. 安装：
 
