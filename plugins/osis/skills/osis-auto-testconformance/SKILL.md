@@ -55,6 +55,8 @@ description: 桥梁建模正确性自动评测,出两套分。在用户完成 `_
 | `bridge_type` | 桥型 | cantilever_box / rigid_frame / t_girder / precast_small_box / cast_in_place_box / hollow_slab |
 | `is_continuous` | 是否连续梁 | true / false |
 
+两项取 `<project_dir>/py/项目画像.md` 里 `- 评分桥型:<bridge_type>,连续:是|否` 这一行(用户可能在界面上改过,以它为准)。没有这一行时按路由到的桥型判断,并把这一行补进画像。
+
 可选:`expected_L`(仅当节点提取不到主跨时兜底)、`is_prestressed`、`concrete_ratio`、`beam_width`——知道就传,不传规则按模型提取值兜底。主跨 L 从节点 / 支座几何提取,不要从目录名猜。
 
 ### 用法
