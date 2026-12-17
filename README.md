@@ -1,6 +1,6 @@
 # OSIS AI Toolkits
 
-让 Codex、Claude Code、WorkBuddy 等 Agent 直接操作 [OSIS 桥梁设计分析软件](https://www.osisbim.com/osis/home/) 的插件。建模技能和桥梁模板从 OSIS 服务器获取，需先在 OSIS 中登录；构造评分会把模型命令流上传到 OSIS 服务器评分，其余都在本机运行。
+让 Codex、Claude Code、WorkBuddy 等 Agent 直接操作 [OSIS 桥梁设计分析软件](https://www.osisbim.com/osis/home/) 的插件。建模技能和桥梁模板从 OSIS 服务器获取，需登录 OSIS 账号(打开 OSIS 登录，或由 AI 弹出窗口扫码登录)；构造评分会把模型命令流上传到 OSIS 服务器评分，其余都在本机运行。
 
 安装后，可以直接对 Agent 说：
 

@@ -74,7 +74,7 @@ print(out)
 第 2 步,调 osis-skills MCP 的 `conformance_score`(工具名可能带宿主前缀,按后缀认):`outFilePath`=第 1 步打印的路径,`bridge_type`、`is_continuous` 必传,可选参数知道就传,`name` 填工程名(报告标题用)。返回 `total`(总分)、`rating`(评级)、`report`(markdown 报告)。评完删掉临时 `.out`。
 
 - 导出失败多半是模型还没写回 OSIS:先跑 `prep/main.py` 再评。
-- 没有 `conformance_score` 工具或报未登录:告诉用户在 OSIS 中登录后重启 OSIS-AI;完工报告写"构造评分未执行"和原因,受力评分照常跑。
+- 没有 `conformance_score` 工具或报未登录:按 `osis-login` skill 让用户登录后重试;用户不登录时,完工报告写"构造评分未执行"和原因,受力评分照常跑。
 - 每个账号每分钟的调用次数有上限,报"请求太频繁"时等一分钟再调,不要连着重试。
 
 ### 桥型与条目
