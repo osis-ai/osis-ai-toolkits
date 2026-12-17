@@ -6,7 +6,6 @@
 
 ## `section_transition_step`
 
-- `anomaly_type`: section_transition_step
 - `engineering_fault`: 设计要求连续时，相邻截面可见几何不连续
 - `visual_signals`: 非设计位置出现竖向台阶；内部截面轮廓在共享节点跳变
 - `candidate_causes`: 相邻单元 `sec1/sec2` 不连续；渐变段被写成等截面；截面或偏移定义不一致
@@ -19,7 +18,6 @@
 
 ## `section_assignment_outlier`
 
-- `anomaly_type`: section_assignment_outlier
 - `engineering_fault`: 均匀区单单元截面指派离群
 - `visual_signals`: 局部矩形凹阶或凸阶；短平台被左右节点竖线界定
 - `candidate_causes`: 单元 `sec1/sec2` 误指派；分段索引错一位；局部截面替换错误
@@ -32,7 +30,6 @@
 
 ## `member_axis_kink`
 
-- `anomaly_type`: member_axis_kink
 - `engineering_fault`: 非设计构件轴线折线或错位
 - `visual_signals`: 构件轴线在节点处折断；上下轮廓整体错位
 - `candidate_causes`: 节点坐标错误；单元 I/J 节点连接错误；局部坐标或截面偏移错误
@@ -45,7 +42,6 @@
 
 ## `section_geometry_anomaly`
 
-- `anomaly_type`: section_geometry_anomaly
 - `engineering_fault`: 截面轮廓或梁高定义异常
 - `visual_signals`: 局部梁高异常；腹板或翼缘轮廓异常
 - `candidate_causes`: 截面尺寸参数错误；截面类型或轮廓错误；偏移或节点标高错误
@@ -58,7 +54,6 @@
 
 ## `reversed_section_transition`
 
-- `anomaly_type`: reversed_section_transition
 - `engineering_fault`: 变截面可见截面签名的趋势或分区方向与设计相反
 - `visual_signals`: 端—跨中—端截面签名趋势与设计相反；腹板—下翼缘交界线或下翼缘厚度反转、回摆或突然复位；总梁高恒定但内部轮廓趋势错误；设计要求镜像而两侧趋势不对应
 - `candidate_causes`: 起终截面顺序颠倒；单元拓扑顺序反向；插值比例定义错误；分区边界映射错误；当前 OSIS 载入状态与项目源文件不是同一版本
@@ -71,7 +66,6 @@
 
 ## `member_missing`
 
-- `anomaly_type`: member_missing
 - `engineering_fault`: 设计范围内构件或单元缺失
 - `visual_signals`: 应连续的构件区间出现空白；构件在非设计位置提前终止
 - `candidate_causes`: 循环边界错误；构件筛选条件错误；单元创建范围遗漏；分组过滤错误
@@ -84,7 +78,6 @@
 
 ## `member_global_offset`
 
-- `anomaly_type`: member_global_offset
 - `engineering_fault`: 构件整体相对设计基准偏移
 - `visual_signals`: 整段构件平行偏移；多个相邻单元以相同方向错位
 - `candidate_causes`: 坐标基准错误；坐标系转换错误；统一偏移重复施加
@@ -97,7 +90,6 @@
 
 ## `symmetry_mapping_mismatch`
 
-- `anomaly_type`: symmetry_mapping_mismatch
 - `engineering_fault`: 对称构件的镜像或编号映射错误
 - `visual_signals`: 应对称区域的轮廓或构件数量不对称；镜像过渡区短竖向单元边界数量或相对间距不一致；左右同类构件参数趋势不对应
 - `candidate_causes`: 镜像复制错误；编号映射错误；左右分区索引不一致；单元生成 `loop_boundary` 错误

@@ -21,10 +21,8 @@ osis-ai-toolkits/
     ├── .minimax-plugin/plugin.json MiniMax Code manifest(skills 逐个列出)
     ├── osis.mcp.json          MiniMax Code MCP 配置
     ├── skills/                各宿主共用;osis-skill-enhance 的 .agents/skills 是指向这里的本地联接
-    │   ├── osis-engine/       ┐ 建模 skill 的桩(只有 SKILL.md),正文和模板在
-    │   ├── osis-bridge-*/     │ osis-skill-server 仓库,经 osis-skills MCP 取
-    │   ├── osis-module-*/     │
-    │   ├── osis-edit-hmid/    ┘
+    │   ├── osis-engine/       建模总控的桩(只有 SKILL.md);建模 skill 的正文和模板在 osis-skill-server 仓库,经 osis-skills MCP 取,
+    │   │                      桥型/模块/edit-hmid 不放桩,由 engine 按需 skill_read
     │   └── ...                本地 skill:评测、验算、计算书、定制、python-helper、截图检查
     ├── README.md
     └── tests/                 manifest 校验
@@ -36,7 +34,7 @@ marketplace 名称（`osis-ai-toolkits`）与 plugin slug（`osis`）发布后�
 
 ## 更新领域 skill
 
-- 建模 skill(`osis-engine`、`osis-bridge-*`、`osis-module-*`、`osis-edit-hmid`)和模板、构造评分器的唯一源是 `osis-skill-server` 仓库(不公开)的 `content/skills/`,在那边改、提交、`deploy/deploy.sh` 上线。本仓库公开,只放桩;那边改了 frontmatter(name / description)后,用它的 `stubs/build.py content/skills <本仓库>/plugins/osis/skills <skill 名>` 重新生成桩再提交。测试会拦下桩目录里多出的文件。
+- 建模 skill(`osis-engine`、`osis-bridge-*`、`osis-module-*`、`osis-edit-hmid`)和模板、构造评分器的唯一源是 `osis-skill-server` 仓库(不公开)的 `content/skills/`,在那边改、提交、`deploy/deploy.sh` 上线。本仓库公开,只放 `osis-engine` 的桩;那边改了 engine 的 frontmatter(name / description)后,用它的 `stubs/build.py content/skills <本仓库>/plugins/osis/skills` 重新生成桩再提交。新增桥型、模块只在服务器上加,不用发插件。测试会拦下桩目录里多出的文件。
 - 其余本地 skill 的唯一源就是本仓库的 `plugins/osis/skills/`，直接在这里改、在这里提交。
 
 `osis-skill-enhance`（训练 / 评测工作台）不再存 skill：它的 `.agents/skills` 是指向这里的本地目录联接（不进 git），

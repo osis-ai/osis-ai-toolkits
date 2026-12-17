@@ -203,16 +203,16 @@ def test_single_source_of_skill():
 def test_skill_count():
     dirs = sorted(p.name for p in (PLUGIN_ROOT / "skills").iterdir() if p.is_dir())
     assert "osis" not in dirs, "使用规矩在 Broker 的 MCP instructions 里,不要再加 osis skill"
-    assert len(dirs) >= 20, f"领域 skill 复制不完整: {len(dirs)}"
+    assert len(dirs) >= 8, f"领域 skill 复制不完整: {len(dirs)}"
 
 
 SERVER_SKILLS = ("osis-engine", "osis-bridge-", "osis-module-", "osis-edit-hmid")
 
 
 def test_server_skills_are_stubs():
-    """建模 skill 的正文和模板在 osis-skill-server(不公开),本仓库公开,只放 stubs/build.py 生成的桩。"""
+    """建模 skill 的正文和模板在 osis-skill-server(不公开),本仓库公开,只放 osis-engine 一个桩;其余由 engine 用 skill_read 取,新增桥型不用更新本地。"""
     stubs = [d for d in (PLUGIN_ROOT / "skills").iterdir() if d.name.startswith(SERVER_SKILLS)]
-    assert len(stubs) == 19
+    assert [d.name for d in stubs] == ["osis-engine"]
     for d in stubs:
         assert [p.name for p in d.rglob("*")] == ["SKILL.md"], f"{d.name} 只能有桩 SKILL.md"
         assert f'skill_read(name="{d.name}")' in (d / "SKILL.md").read_text(encoding="utf-8")

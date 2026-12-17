@@ -7,17 +7,6 @@ description: 执行 OSIS 模型截图、当前项目画像对照、明显视觉�
 
 - 执行本技能期间不要再次加载 `osis-screenshot-check`(避免递归)。
 
-## 接到任务后按顺序做
-
-1. 取得当前 OSIS 项目目录，建立唯一 `run_dir`。
-2. 冻结当前项目画像，准备指定视图。
-3. 使用原生 UIA 定位画布，使用 WGC 截图。
-4. 生成全梁图和左段、跨中段、右段三张放大图。
-5. 直接对照当前项目画像判断明显视觉异常。
-6. 判为 `incorrect` 后定位当前项目代码；必要时再检索一个标准案例。
-7. 对唯一且安全的目标自动修复一次。
-8. 重新准备视图、截图并复核；失败时立即回滚。
-
 ## 状态与边界
 
 - 只处理 `OSISEngine().project.get_directory()` 返回的当前项目。
@@ -27,7 +16,7 @@ description: 执行 OSIS 模型截图、当前项目画像对照、明显视觉�
 - 使用 `execution_status = completed | blocked` 记录流程状态。
 - 使用 `screening_result = incorrect | no_obvious_anomaly | unjudgeable` 记录直接视觉结果。
 - 仅在 `screening_result = incorrect` 时设置 `visual_verdict = incorrect`；其余设置 `visual_verdict = null`。
-- 不得使用 PIL、NumPy 或阈值统计代替多模态视觉判断；程序只执行定位、截图、裁剪、路径与哈希校验。
+- 不得使用 PIL、NumPy、边缘检测或阈值统计代替或推翻多模态视觉判断；程序只执行定位、截图、裁剪、路径与哈希校验。
 
 ## 1. 建立运行上下文
 
@@ -75,7 +64,7 @@ description: 执行 OSIS 模型截图、当前项目画像对照、明显视觉�
 - 使用 WGC 捕获窗口并按画布矩形裁剪。
 - 仅在窗口最小化时恢复一次；不得聚焦、激活或置前窗口。
 - 不得回退到全屏、GDI 或其他像素后端。
-- 保持视图与截图命令独立；截图器不读取或校验 `view-command.json`。
+- 截图器不读取或校验 `view-command.json`。
 
 ## 3. 生成四张视觉输入
 
@@ -95,15 +84,8 @@ description: 执行 OSIS 模型截图、当前项目画像对照、明显视觉�
 
 ## 4. 直接视觉判断
 
-- 完整读取 `references/visual-rubric.md`。
+- 完整读取 `references/visual-rubric.md`，按它判断。
 - 将全梁图和左段、跨中段、右段四图作为图像加入当前对话并直接检查。
-- 只把冻结的当前项目画像作为设计先验。
-- 三段图只用于放大观察；不得要求逐点坐标、像素边缘锚定或穷举信号清单。
-- 视觉有明显异常，或截图与当前项目画像明确不符时，直接设置 `visual_verdict = incorrect`。
-- 为每个问题只记录 `issue_id`、`issue_type`、`region`、一句可见依据和可选粗略框。
-- 无法直接查看图像内容、任一必要图像缺失、图像不足或画像含糊时设置 `screening_result = unjudgeable`、`visual_verdict = null`。
-- 未发现明显异常时设置 `screening_result = no_obvious_anomaly`、`visual_verdict = null`。
-- 输出“未发现明显视觉异常”；不得表述为“模型正确”。
 
 ## 5. 保存判断
 
@@ -119,38 +101,19 @@ description: 执行 OSIS 模型截图、当前项目画像对照、明显视觉�
     --visual-inputs "<run_dir>/before-visual-inputs.json"
   ```
 
-- 只校验字段、画像绑定、四图路径和哈希；不得用像素程序推翻视觉判断。
+- 只校验字段、画像绑定、四图路径和哈希。
 - 在无异常或无法判断分支把必要审计信息嵌入 `run-manifest.json` 后清理临时 JSON。
 - 保存后重新读取 `run-manifest.json`，据此报告。
 
 ## 6. 定位并自动修复
 
-- 仅在 `visual_verdict = incorrect` 时完整读取 `references/anomaly-rules.md`、`references/localization-schema.md` 和 `references/repair-policy.md`。
-- 读取当前项目相关代码和当前 OSIS 只读摘要。
-- 按“异常区域 → 相邻对象 → 源文件 → 对象/字段/目标值”定位。
-- 不得把标准案例设为判错前置门禁。
-- 仅在设计语义、目标值或对象映射仍不唯一时，按需检索一个最相关的桥型 Skill 或标准建模案例。
-- 不得用近似案例提供修改数值。
-- 要求项目状态一致，且对象、字段和目标值全部唯一。
-- 不满足任一条件时设置 `repair_status = unsafe_to_apply` 并停止猜改。
+- 仅在 `visual_verdict = incorrect` 时完整读取 `references/anomaly-rules.md`、`references/localization-schema.md` 和 `references/repair-policy.md`，按它们定位和修复。
+- 读取当前项目相关代码和当前 OSIS 只读摘要，按“异常区域 → 相邻对象 → 源文件 → 对象/字段/目标值”定位。
 - 先备份到 `<run_dir>/rollback/`，再冻结修改白名单。
-- 将实际写入交接给 `osis-engine` 和对应 `osis-module-*`。
-- 不得把建模 API 与桥型方案搬入本技能。
-- 只修改当前项目中的唯一目标；不格式化无关代码，不修改模板或其他技能。
+- 将实际写入交接给 `osis-engine` 和对应 `osis-module-*`；不得把建模 API 与桥型方案搬入本技能。
 
 ## 7. 二次复核与回滚
 
-- 只重跑受影响模块和依赖闭包。
-- 重新准备同一视图，生成 `after.png` 和必要的全梁、左、中、右或局部图。
-- 对修改区域、相邻单元及必要镜像区域执行同一直接视觉判断。
-- 原异常消失且无新异常时设置 `repair_status = verified`，保留 `before_verdict = incorrect` 和 `after_verdict = no_obvious_anomaly`。
-- 仍为 `incorrect`、无法判断、截图失败或结构后置条件失败时立即回滚。
-- 回滚成功时设置 `repair_status = rolled_back`；恢复失败时设置 `repair_status = rollback_failed`。
-- 停止并且不尝试第二个候选。
-
-## 参考
-
-- 视觉输入与直接判断：`references/visual-rubric.md`
-- 异常现象与常见代码原因：`references/anomaly-rules.md`
-- 源文件定位与唯一性：`references/localization-schema.md`
-- 备份、一次修复、复核与回滚：`references/repair-policy.md`
+- 按 `references/repair-policy.md` 复核与回滚。
+- 重新准备同一视图，生成 `after.png` 和必要的全梁、左、中、右或局部图，执行同一直接视觉判断。
+- 复核通过时保留 `before_verdict = incorrect` 和 `after_verdict = no_obvious_anomaly`。

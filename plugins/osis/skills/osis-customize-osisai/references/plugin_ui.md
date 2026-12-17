@@ -9,7 +9,7 @@ Python(`main.py`)只做后端:界面里用 `host.python()` 调它。
 ~/.osisai/plugins/<id>/
   ui.tsx      必需。界面
   ui.css      可选。界面专用样式
-  main.py     可选。后端逻辑(计算、读写文件、操作 OSIS),也是给 AI / 命令行用的 CLI
+  main.py     可选。后端逻辑(计算、读写文件、操作 OSIS)
   icon.png
 ```
 

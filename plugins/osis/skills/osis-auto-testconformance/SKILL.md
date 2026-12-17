@@ -1,18 +1,18 @@
 ---
 name: osis-auto-testconformance
-description: 桥梁建模构造正确性自动评测。在用户完成 `_1`..`_10` 模块建模(或模板套用)并写回 OSIS 后,**自动**在 OSIS skill 服务器上按桥型规则评总体布置、截面尺寸、材料配筋、用量经济、建模参数,不求解,出总分 + 五类分项。用于完整建模(含模板复制/小修)完工后的自检;用户要求确认"这座桥构造是否合理"时也用这个。不要和 `osis-check`(荷载/规范验算)混用。
+description: 桥梁建模构造正确性自动评测。完整建模(含模板复制/小修)写回 OSIS 后**自动**自检,按桥型规则评总体布置、截面尺寸、材料配筋、用量经济、建模参数,不求解,出总分 + 五类分项;用户要求确认"这座桥构造是否合理"时也用这个。不要和 `osis-check`(荷载/规范验算)混用。
 ---
 
 # osis-auto-testconformance
 
 > 完整建模(含模板复制/小修)写回成功后,由总控自动跑一次,不需要用户开口;"越快越好"也不省略。局部修改、`osis-edit-hmid` 不跑,除非用户要求。
-> 评测对象:**OSIS 里的模型,不是代码**。先把当前实例的模型导出为求解器命令流(`export_apdl`,临时文件,不碰工程),再评分。代码怎么写(变量、循环、辅助函数、另一种 API)不影响得分。
+> 评测对象:**OSIS 里的模型,不是代码**。代码怎么写(变量、循环、辅助函数、另一种 API)不影响得分。
 
 ## 构造评分概要
 
 | 评什么 | 布置、尺寸、材料配筋、用量、建模参数是否满足规范条文和工程经验区间 |
 |---|---|
-| 要不要求解 | 不要,只读模型 |
+| 要不要求解 | 不要,只读模型,施工阶段和已有结果都不动 |
 | 在哪算 | osis-skills MCP 的 `conformance_score`(服务器) |
 | 维度 | 总体布置 / 截面尺寸 / 材料配筋 / 用量经济 / 建模参数 |
 | 总分 | 五类加权和(0.17 / 0.30 / 0.21 / 0.17 / 0.15),满分 1.0 |
@@ -24,21 +24,7 @@ description: 桥梁建模构造正确性自动评测。在用户完成 `_1`..`_1
 | 干 | 不干 |
 |---|---|
 | 按桥型规则评构造合理性 | 验算荷载组合 / 规范 → `osis-check` |
-| 出总分 + 分项 + 状态 + 原因 + 建议 | 改任何代码或模型(只读不写) |
-
-## 工作流
-
-```
-模型写回 OSIS(跑过 prep/main.py)
-    │
-    ▼
-execute_python 导出命令流 → conformance_score(显式给 bridge_type / is_continuous)
-    │
-    ▼
-展示给用户:总分 + 五类分项 + 不满足的条目及原因
-```
-
-导出命令流用 OSIS MCP 的 `execute_python` 跑(工具名可能带宿主前缀,按后缀认):它用 OSIS 环境的 Python,自带 pyosis,连到指定实例,读到的就是该实例的模型。
+| 出总分 + 分项 + 状态 + 原因 + 建议 | 改任何代码或模型(只读不写,`fail` 只汇报) |
 
 ## 构造评分
 
@@ -46,7 +32,7 @@ execute_python 导出命令流 → conformance_score(显式给 bridge_type / is_
 
 | 参数 | 含义 | 取值 |
 |---|---|---|
-| `bridge_type` | 桥型 | cantilever_box / rigid_frame / t_girder / precast_small_box / cast_in_place_box / hollow_slab |
+| `bridge_type` | 桥型 | 见下方"桥型与条目" |
 | `is_continuous` | 是否连续梁 | true / false |
 
 两项取 `<project_dir>/py/项目画像.md` 里 `- 评分桥型:<bridge_type>,连续:是|否` 这一行(用户改过的以文件为准)。没有这一行时按路由到的桥型判断,并把这一行补进画像。
@@ -55,7 +41,9 @@ execute_python 导出命令流 → conformance_score(显式给 bridge_type / is_
 
 ### 用法
 
-第 1 步,用 `execute_python` 在当前实例上导出命令流:
+以下工具名可能带宿主前缀,按后缀认。
+
+第 1 步,用 OSIS MCP 的 `execute_python` 在当前实例上把模型导出为求解器命令流(临时文件,不碰工程)。它用 OSIS 环境的 Python,自带 pyosis,连到指定实例,读到的就是该实例的模型:
 
 ```python
 import os, tempfile
@@ -65,9 +53,9 @@ OSISEngine().export_apdl(out)
 print(out)
 ```
 
-第 2 步,调 osis-skills MCP 的 `conformance_score`(工具名可能带宿主前缀,按后缀认):`outFilePath`=第 1 步打印的路径,`bridge_type`、`is_continuous` 必传,可选参数知道就传,`name` 填工程名(报告标题用)。返回 `total`(总分)、`rating`(评级)、`report`(markdown 报告)。评完删掉临时 `.out`。
+第 2 步,调 osis-skills MCP 的 `conformance_score`:`outFilePath`=第 1 步打印的路径,`bridge_type`、`is_continuous` 必传,可选参数知道就传,`name` 填工程名(报告标题用)。返回 `total`(总分)、`rating`(评级)、`report`(markdown 报告)。评完删掉临时 `.out`,向用户展示总分 + 五类分项 + 不满足的条目及原因。
 
-- 导出失败多半是模型还没写回 OSIS:先跑 `prep/main.py` 再评。
+- 先写回再评:改了代码没重跑 `prep/main.py`,评到的是旧模型;模型是空的则几乎全部不得分或未评,无意义。导出失败多半是模型还没写回 OSIS:先跑 `prep/main.py` 再评。
 - 没有 `conformance_score` 工具或报未登录:按 `osis-login` skill 让用户登录后重试;用户不登录时,完工报告写"构造评分未执行"和原因。
 - 每个账号每分钟的调用次数有上限,报"请求太频繁"时等一分钟再调,不要连着重试。
 
@@ -124,11 +112,3 @@ print(out)
 | 材料配筋 | 后张孔道净距 | 规范 | 钢束只有线形,没有同一截面上各孔道的相对位置 |
 ...
 ```
-
-## 注意事项
-
-- **先写回再评**:评的是 OSIS 里的模型。改了代码没重跑 `prep/main.py`,评到的是旧模型;模型是空的则构造评分几乎全部不得分或未评,无意义
-- **不用求解**:只读模型的命令流,当前实例的模型、施工阶段和已有结果都不动
-- **桥型由 AI 传入**:`bridge_type` / `is_continuous` 必传,取项目画像的"评分桥型"行
-- **主跨从节点提取**:不要用目录名猜 L
-- **只读不写**:出错(`fail`)只汇报,不自动改;导出写在临时目录,不动工程里的文件

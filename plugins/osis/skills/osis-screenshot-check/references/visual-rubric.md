@@ -7,14 +7,12 @@
 - 使用全梁图检查整体连续性和对称关系。
 - 使用左段、跨中段、右段检查局部轮廓、截面过渡和构件完整性。
 - 让相邻分段的重叠区保持一致。
-- 任一必要图像无法显示、主体不足、遮挡严重或视角不适合时返回 `screening_result = unjudgeable`。
+- 无法直接查看图像内容，或任一必要图像无法显示、主体不足、遮挡严重、视角不适合、画像含糊时返回 `screening_result = unjudgeable`。
 - 项目画像只提供当前项目的设计先验，不能代替截图观察。
-- 不得从像素统计、边缘检测或程序计算结果生成视觉结论；不得代替多模态视觉判断。
 
 ## 直接判断
 
-- 发现明显几何异常时返回 `screening_result = incorrect`。
-- 发现截图与当前项目画像明确不符时返回 `screening_result = incorrect`。
+- 发现明显几何异常，或截图与当前项目画像明确不符时返回 `screening_result = incorrect`。
 - 未发现明显视觉异常时返回 `screening_result = no_obvious_anomaly`。
 - 无法可靠比较时返回 `screening_result = unjudgeable`。
 - 仅在 `incorrect` 时写 `visual_verdict = incorrect`；其余写 `visual_verdict = null`。
@@ -52,8 +50,7 @@
 }
 ```
 
-- 让 `incorrect` 至少包含一个问题。
+- 让 `incorrect` 至少包含一个问题；每个问题只记录 `issue_id`、`issue_type`、`region`、一句可见依据和可选粗略框。
 - 让 `no_obvious_anomaly` 和 `unjudgeable` 使用空问题列表。
-- 让 `no_obvious_anomaly` 和 `unjudgeable` 使用 `visual_verdict = null`。
 - 只校验粗略框位于 `[0, 1]`；不得要求逐点坐标、像素边缘锚定或前景包络命中。
 - 让三段图只用于放大观察，不把每一段变成独立证据门。

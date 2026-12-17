@@ -5,22 +5,17 @@ description: >
   凡用户想把固定流程固化成可复用工具(固定的模型导入、结果导出、批量处理、格式转换、
   计算小工具),提到"做个插件""写个插件""加个工具""把这个流程固化",或想把灵活流程
   沉淀为 skill("新建个 skill""把这个流程做成 skill"),或要求修改/删除已有插件与 skill,
-  或抱怨某官方 skill 不好用、要改官方 skill,  或要把当前模型入库("模型入库""做成模板"
-  "加入模板库""把这座桥存成模板""以后基于这个模型改")时,都用本技能。包含插件契约
-  (%USERPROFILE%\.osisai\plugins、ui.tsx 界面 + main.py 后端、plugins.json 注册、
-  icon.png 图标生成)与 skill 编写规范(用户 skill 只写
-  %USERPROFILE%\.osisai\.agents\skills;同名整份替换官方,禁止改安装包)。
+  或抱怨某官方 skill 不好用、要改官方 skill,或要把当前模型入库("模型入库""做成模板"
+  "加入模板库""把这座桥存成模板""以后基于这个模型改")时,都用本技能。
 ---
 
 # osis-customize-osisai
 
 帮用户扩展 OSIS-AI。两条路:**固定流程 → 插件**(确定性代码,一次写对,以后传参即用);**灵活流程 → skill**(一份指导文档,AI 以后照着现场干活)。
 
-**改官方 skill 走 §改官方 skill**:先整目录复制到用户态,再只改副本。禁止改安装包。**模型入库走 §模型入库**。
-
 ## 用户态目录与覆盖规则
 
-用户可写目录只在 `~/.osisai`(`%USERPROFILE%\.osisai`)。**禁止改 OSIS 安装包里的官方 skill。**
+用户可写目录只在 `~/.osisai`(`%USERPROFILE%\.osisai`)。**禁止改 OSIS 安装包里的官方 skill**(更新会清掉)。
 
 | 用途 | 路径 |
 |---|---|
@@ -28,7 +23,7 @@ description: >
 | 用户 skill | `~/.osisai/.agents/skills/<name>/` |
 | 官方 skill | 安装包内,只读(OSIS-AI v2:`$OSIS_PACK/skills/<name>`,环境变量 `OSIS_PACK` 指向安装包的 `.agents`) |
 
-**同名覆盖=整份替换,不是按文件合并。** 用户目录一旦出现 `<name>`,运行时只用这一份,官方同名里的 `references/`、`scripts/` 等**不会**补缺。因此改官方 skill 必须先把官方整目录复制到用户态,再改副本。复制用 `Path.resolve()` 拷真实文件,不要拷成链接。找不到官方目录就 `ls`,不要猜盘符。
+**同名覆盖=整份替换,不是按文件合并。** 用户目录一旦出现 `<name>`,运行时只用这一份,官方同名里的 `references/`、`scripts/` 等**不会**补缺。因此改官方 skill 必须先把官方整目录复制到用户态,再改副本(§改官方 skill)。
 
 ## 先决策:插件还是 skill
 
@@ -36,8 +31,6 @@ description: >
 |---|---|---|---|
 | 插件 | `~/.osisai/plugins/<英文名>/`,`ui.tsx` 界面 + `main.py` 后端 | 流程确定:固定格式的导入/导出、批量处理、计算、转换 | 全部逻辑能一次写进代码,以后只靠填参数就能用 |
 | skill | `~/.osisai/.agents/skills/<英文名>/SKILL.md`,给 AI 的指导文档 | 流程灵活:要按环境试错,如特殊构型桥梁建模 | 每次都要 AI 看中间结果、改代码、再跑 |
-
-一句话自问:**"这个流程以后每次都要 AI 现场写代码吗?"** 不用 → 插件;用 → skill。
 
 用户说的是已有**官方** skill 不好用 → 走 §改官方 skill。用户要把当前桥做成模板 / 加入模板库 / 以后基于这座桥再改 → §模型入库。
 
@@ -49,8 +42,7 @@ description: >
 
 ### 2. 写 ui.tsx 和 main.py
 
-插件界面写成 `ui.tsx`(SolidJS + TSX),在 OSIS-AI 界面里的插件窗口中渲染,用 OSIS-AI 自己的组件,和主界面一体;
-`main.py` 是后端,界面通过 `host.python()` 调它。**不要用 tkinter / customtkinter 等 Python 界面库。**
+插件界面写成 `ui.tsx`(SolidJS + TSX),`main.py` 是后端,界面通过 `host.python()` 调它。**不要用 tkinter / customtkinter 等 Python 界面库。**
 
 **写之前先读 `references/plugin_ui.md`**:ui.tsx 写法、能 import 什么、`host` 接口、组件清单、main.py 约定都在里面。
 
@@ -130,9 +122,9 @@ python <skill_dir>/scripts/register_plugin.py add \
 
 ## 改官方 skill
 
-用户说某 skill 不好用、规则错了、要改官方流程时,**不要**改安装包里的正文。
+用户说某 skill 不好用、规则错了、要改官方流程时用本节。
 
-**建模 skill 不能整份复制**:`osis-engine`、`osis-bridge-*`、`osis-module-*`、`osis-edit-hmid` 的正文和模板在 OSIS skill 服务器上,本地只有一个调 `skill_read` 的桩;复制桩改不了规则,把正文抄成同名用户 skill 也会丢掉 references 和模板。用户要改这些 skill 的规则时,新建一个**不同名**的用户 skill(§创建 skill)只写要改的那几条,description 写清在什么场景和哪个官方 skill 一起加载;规则本身有错的,建议用户反馈给 OSIS。下面的步骤只用于其余本地 skill。
+**建模 skill 不能整份复制**:`osis-engine`、`osis-bridge-*`、`osis-module-*`、`osis-edit-hmid` 的正文和模板在 OSIS skill 服务器上(用 `skill_read` 取),本地最多只有 `osis-engine` 的桩;复制桩改不了规则,把正文抄成同名用户 skill 也会丢掉 references 和模板。用户要改这些 skill 的规则时,新建一个**不同名**的用户 skill(§创建 skill)只写要改的那几条,description 写清在什么场景和哪个官方 skill 一起加载;规则本身有错的,建议用户反馈给 OSIS。下面的步骤只用于其余本地 skill。
 
 ### 步骤
 
@@ -167,7 +159,7 @@ print(dst)
 
 ## 模型入库
 
-用户觉得当前桥建得好、希望以后基于它再改:把这份模型存成**用户模板**。建模时 `osis-engine` §模板优先策略会先找用户模板,再取官方模板。不要只把 `.out` 存进去;套用模板复制的是 `prep`。不要写安装包。
+用户觉得当前桥建得好、希望以后基于它再改:把这份模型存成**用户模板**。建模时 `osis-engine` §模板优先策略会先找用户模板,再取官方模板。不要只把 `.out` 存进去;套用模板复制的是 `prep`。
 
 用户模板目录:`%USERPROFILE%\.osisai\templates\<桥型 skill 名>\<模板名>\`。
 
@@ -180,7 +172,7 @@ print(dst)
    ```
    把界面模型写进当前项目 `py/prep/`。失败则停,不要拿过期 py 入库。
 3. **模板名**:参考官方模板的命名(osis-skills MCP 的 `template_list(bridge=<桥型 skill 名>)` 列出,如 `变截面连续刚构-86+160+86-双肢`)。有画像用画像里的跨径/桥型拼;没有就请用户给短名。用户模板目录里已有同名的,先问用户覆盖还是换名。
-4. **拷产物**(与官方模板同构;不要只拷 `.out`;不要拷 `image/` `Check/` `Result/` `secmesh/` 等 OSIS 自动目录):
+4. **拷产物**(与官方模板同构;不要拷 `image/` `Check/` `Result/` `secmesh/` 等 OSIS 自动目录):
    ```
    <模板名>/
      项目画像.md
@@ -195,7 +187,7 @@ print(dst)
 
 ### 1. 建目录与文件
 
-**只**写 `~/.osisai/.agents/skills/<英文名>/SKILL.md`。命名小写 kebab-case,如 `osis-bridge-arch-special`。不要写安装包里的官方 skill。
+**只**写 `~/.osisai/.agents/skills/<英文名>/SKILL.md`。命名小写 kebab-case,如 `osis-bridge-arch-special`。
 
 若新名字与官方同名,这不是「旁边再放一份」,而是**整份替换官方**。用户没说要覆盖官方时,换一个不冲突的名字;用户就是要改官方,走 §改官方 skill。
 
@@ -238,17 +230,16 @@ skill 是给 AI 的操作手册,价值全在"AI 自己想不到、查不到的�
 
 ### 5. 完工报告
 
-列出:skill 路径(必须在 `~/.osisai/.agents\skills\`),触发场景(用户说什么会命中),是否覆盖了同名官方(整份替换),内容结构,验证结果。
+列出:skill 路径,触发场景(用户说什么会命中),是否覆盖了同名官方(整份替换),内容结构,验证结果。
 
 ## 修改 / 删除用户 skill
 
 - **改用户自己建的 skill**:直接改 `~/.osisai/.agents/skills/<name>/`
-- **改官方 skill**: 参考 §改官方 skill,禁止改安装包
-- **删用户 skill / 撤销覆盖**:删用户目录整份;官方同名(若有)会重新露出来。批量删除先列清单让用户确认
+- **改官方 skill**: 参考 §改官方 skill
+- **删用户 skill / 撤销覆盖**:删用户目录整份;官方同名(若有)会重新露出来
 
 ## 通用守则
 
 - 插件代码不硬编码敏感信息;文件操作只动用户明确指定的路径,以及本技能规定的 `~/.osisai` 下插件/skill/memory
 - 批量删除/覆盖类操作必须先列清单让用户确认,或提供 `--dry-run`
 - 改完必跑对应验证,禁止"写完就说完成"
-- **禁止**为了「修不好用」而改安装包官方 skill;更新会清掉
