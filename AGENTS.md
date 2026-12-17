@@ -54,7 +54,7 @@ marketplace 名称（`osis-ai-toolkits`）与 plugin slug（`osis`）发布后�
 
 ## 分支
 
-`next` 开发，`main` 发布(用户从 main 更新、下载 zip)。受力评分暂不对外：发布时 `git checkout main && git merge next && git merge hide-mechanics`。`hide-mechanics` 分支只有一个提交：去掉 `test_mechanics.py` 和它的测试，`osis-auto-testconformance` 只讲构造评分。合过一次以后，这个提交就留在 main 上，以后再合 next 时它还在；冲突的地方保留隐藏写法，跑完测试再 push。
+`main` 是主线：平时直接在 main 上改，push 即发布(用户从 main 更新、下载 zip)。开发中的功能放在 `feat/<功能>` 分支，做完再合进 main；main 上的改动不用都合到 feat 分支上，要用到时再合。受力评分暂不对外，相关改动只进 `feat/mechanics`，不合进 main：main 上没有 `test_mechanics.py`，`osis-auto-testconformance` 只讲构造评分。
 
 ## 发布新版本
 

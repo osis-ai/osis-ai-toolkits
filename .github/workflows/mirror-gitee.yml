@@ -2,7 +2,7 @@
 name: mirror-gitee
 on:
   push:
-    branches: [main, next]
+    branches: [main]
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
