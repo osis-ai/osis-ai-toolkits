@@ -49,7 +49,7 @@ execute_python 导出命令流 → conformance_score(显式给 bridge_type / is_
 | `bridge_type` | 桥型 | cantilever_box / rigid_frame / t_girder / precast_small_box / cast_in_place_box / hollow_slab |
 | `is_continuous` | 是否连续梁 | true / false |
 
-两项取 `<project_dir>/py/项目画像.md` 里 `- 评分桥型:<bridge_type>,连续:是|否` 这一行(用户可能在界面上改过,以它为准)。没有这一行时按路由到的桥型判断,并把这一行补进画像。
+两项取 `<project_dir>/py/项目画像.md` 里 `- 评分桥型:<bridge_type>,连续:是|否` 这一行(用户改过的以文件为准)。没有这一行时按路由到的桥型判断,并把这一行补进画像。
 
 可选:`expected_L`(仅当节点提取不到主跨时兜底)、`is_prestressed`、`concrete_ratio`、`beam_width`——知道就传,不传规则按模型提取值兜底。主跨 L 从节点 / 支座几何提取,不要从目录名猜。
 
@@ -129,7 +129,6 @@ print(out)
 
 - **先写回再评**:评的是 OSIS 里的模型。改了代码没重跑 `prep/main.py`,评到的是旧模型;模型是空的则构造评分几乎全部不得分或未评,无意义
 - **不用求解**:只读模型的命令流,当前实例的模型、施工阶段和已有结果都不动
-- **桥型由 AI 传入**:`bridge_type` / `is_continuous` 必传,取项目画像的"评分桥型"行(和模型时间轴弹窗上的桥型是同一处)
-- **历史分数**:用户在模型时间轴上点出来的构造分,写在项目根目录 git 仓库对应提交的 note 里(`git log` 的 `Notes:` 段,首行形如 `构造分: 0.87 良好 | 现浇箱梁,连续 | 2026-12-09 14:03`,后面是完整报告);要看以前的分数查这里,不用重评
+- **桥型由 AI 传入**:`bridge_type` / `is_continuous` 必传,取项目画像的"评分桥型"行
 - **主跨从节点提取**:不要用目录名猜 L
 - **只读不写**:出错(`fail`)只汇报,不自动改;导出写在临时目录,不动工程里的文件
