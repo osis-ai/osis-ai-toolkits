@@ -8,7 +8,7 @@ description: >
 
 # pyosis 助手
 
-pyosis 是 OSIS 的 Python 建模库(Manager 模式),通过 HTTP 控制已打开的 OSIS。
+pyosis 通过 Manager API 控制 OSIS 桌面或无头引擎，模型状态只在引擎中。用 Python 编写建模脚本；手改后重新查询引擎，不从脚本推断现状。分析快照不自动同步，修改快照不会写回模型。读取历史 `.out` 时优先用当前版本提供的 pyosis 转换、量算接口，不自行拆字段。
 Agent 里的脚本经 OSIS MCP 的 `execute_python` 执行,连接由 Broker 注入,代码里不要自己指定端口;用户自己的独立项目见 §独立 Python 项目。
 
 ## 核心模式
