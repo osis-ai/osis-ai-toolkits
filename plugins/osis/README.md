@@ -27,7 +27,7 @@
 ## Skill
 
 - 建模 skill(`osis-engine`、`osis-bridge-*`、`osis-module-*`、`osis-edit-hmid`)只在服务器上。这里只有 `osis-engine` 的桩:frontmatter 照抄,正文让 Agent 调 `skill_read` 去服务器取,桥型、模块 skill 再由 engine 按需取,服务器新增桥型不用更新插件。正文和模板的唯一源在 `osis-skill-server` 仓库(不公开)的 `content/skills/`,桩用那边的 `stubs/build.py` 生成,不要在这里手改。
-- 其余是本地 skill(`osis-auto-testconformance`、`osis-check`、`osis-calcbook`、`osis-customize-osisai`、`osis-python-helper`、`osis-screenshot-check`),**本目录就是唯一源,直接在这里改**。
+- 其余是本地 skill(`osis-auto-testconformance`、`osis-check`、`osis-calcbook`、`osis-customize-osisai`、`osis-python-helper`、`osis-screenshot`),**本目录就是唯一源,直接在这里改**。
 - `osis-skill-enhance`（训练 / 评测工作台）的 `.agents/skills` 是指向本目录的本地联接，那边读写的也是这一份。
 - 宿主中立写法规范见 `osis-skill-enhance/SKILL编写规则.md §11`。
 

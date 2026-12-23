@@ -23,7 +23,7 @@ osis-ai-toolkits/
     ├── skills/                各宿主共用;osis-skill-enhance 的 .agents/skills 是指向这里的本地联接
     │   ├── osis-engine/       建模总控的桩(只有 SKILL.md);建模 skill 的正文和模板在 osis-skill-server 仓库,经 osis-skills MCP 取,
     │   │                      桥型/模块/edit-hmid 不放桩,由 engine 按需 skill_read
-    │   └── ...                本地 skill:评测、验算、计算书、定制、python-helper、截图检查
+    │   └── ...                本地 skill:评测、验算、计算书、定制、python-helper、截图
     ├── README.md
     └── tests/                 manifest 校验
 ```
