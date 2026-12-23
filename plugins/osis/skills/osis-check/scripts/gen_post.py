@@ -135,9 +135,11 @@ def render(name: str, model: dict, construct: str, member: str = "APC", tension:
         lines += [f"        post.add_to_combine({_q(combine)}, {_q(m)}, {factor:g})" for m, factor in members]
     lines += ["    post.solve_combines()", "", "    # 规范验算", "    with batch():", '        post.delete_checks("All")']
     lines += [f"        post.add_check({_q(item)}, {_q(combine)})" for item, combine in CHECKS]
+    # 只打开上面加了的项："All" 会连挠度一起打开，没定义跨度就报错
+    switches = json.dumps([{item: 1 for item, _ in CHECKS}])
     lines += ['    post.select_elements("All")  # 只验算部分单元时改这里，如 post.select_elements("S", "1to20")',
               f"    post.set_member_type({_q(member)}, {_q(construct)}, {_q(tension)})  # 构件类型、施工方式（Pre 预制 / Cast 现浇）、张拉方式",
-              '    post.set_check_items("All")  # 只开部分验算项：post.set_check_items(\'[{"UltM":1,"Shear":1}]\')',
+              f"    post.set_check_items({switches!r})  # 去掉某项时，上面的 add_check 和这里要一起删",
               "    post.solve_checks()", "", "",
               'if __name__ == "__main__":', "    from pyosis.core import set_timeout", "",
               "    set_timeout(10800)  # 大模型组合 + 验算超过 pyosis 默认的 3600 s", "    build_post(OSISEngine())", ""]

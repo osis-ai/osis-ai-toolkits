@@ -70,7 +70,7 @@ python py/post/main.py
 | 需求 | 改法 |
 |------|------|
 | 只验算部分单元（如主梁、某一跨） | `post.select_elements("S", "1to20")`，`A` 添加、`U` 去掉 |
-| 只开部分验算项 | `post.set_check_items('[{"UltM":1,"Shear":1}]')` |
+| 只开部分验算项 | `add_check` 和 `post.set_check_items('[{"UltM":1,"Shear":1}]')` 一起改，两处的项要一致 |
 | 改构件类型 / 施工方式 | `post.set_member_type("EPC", "Cast", "Post")` |
 | 增删组合、改系数 | 改对应的 `create_combine` / `add_to_combine`，包络（`OR`）里同步增删成员 |
 | 某验算项换用的组合 | 改 `add_check(验算项, 组合或包络名)` |
@@ -93,6 +93,17 @@ python py/post/main.py
 
 **坑**：
 - 求解器里默认没有选中单元，不调 `select_elements` 就报「目前无选中单元」；`set_member_type`、`set_check_items` 也要在选中单元之后。
+- `set_check_items("All")` 会连挠度验算一起打开，模型没定义跨度就报「未定义跨度，无法设置挠度验算参数」。用 JSON 只打开 `add_check` 加过的项。读位移不能代替规范挠度验算，没做要在报告里写明。
+- 报「验算 … 没有产生任何结果行，结果未保存」：先查这一项是不是加了 `add_check`、却在 `set_check_items` 里关着（写成 0，或漏写而它原来就是关的），两处改一致。
+- 报「抗弯输入缺失或无效：钢束N，单元M…不能按零预应力继续验算」：钢束锚固点以外的梁端单元没有有效预应力。钢束只引用两个锚固点之间的单元，验算用 `select_elements("S", "2to33")` 这类范围避开锚固点以外的单元，并在报告里写明梁端局部另行验算；不要为了消 NG 缩小范围。
+- 报 `active tendon material is invalid`：旧版引擎用 2004 版钢绞线（`JTGD62_2004`）时出现过。不要反复换写法；要改用 `JTG3362_2018` 的同强度钢绞线，先核对强度取值是否一致，并在报告里写明。
+- **施工阶段应力（`CSNC` / `CSNT`）的结果表可能只反映最后一个阶段**，中间阶段更不利时会漏掉。出报告前按下面的代码取各阶段极值，和结果表的 `sig_allow` 比；与结果表不一致时以各阶段极值为准，并在报告里说明：
+  ```python
+  s = engine.result.element_stress()
+  s = s[s.loadCase.str.startswith("_合计_") & s.ele.between(2, 33)]  # 换成实际验算的单元；"_合计_" 是最终阶段
+  print(s.groupby("loadCase").sxComp.agg(["min", "max"]) / 1e6)      # MPa，压为负
+  ```
+- 剪力和弯矩的横向分布系数不同时（支点附近剪力常更大），给剪力单建一个活载工况和一套基本组合包络，`add_check("Shear", "剪力用的包络名")`；这个工况不要进弯矩、应力用的组合。`gen_post.py` 会把所有活载工况都排进组合，生成后要手工分开。
 - `solve_checks()` 报 `计算验算失败: ... ultimate moment direction search did not find a same-direction intersection ...`（可能重复很多条，`Error/Error.err` 里也有）：这是 OSIS 抗弯验算的提示，不是错误，验算照常完成。报错里**只有这一种信息**时不要重跑、不要改模型或验算设置，确认 `Check/` 下本次的 `.lcc` 已生成就直接进步骤 3；还夹着别的信息再按错误处理。
 - `Error/Command.log` 里的 `PlEnv, <组合名>, ... 工况结果文件不存在`：是 OSIS 界面重画结果图时该组合还没算出来，和 `py/post/main.py` 无关，忽略。
 - `check_all()` 读的是 `<项目目录>/Check/*.lcc`，之前跑过、这次已删掉的验算项的旧表还在。减少验算项或改组合名之后，先删掉 `Check/` 下的旧文件再跑，或只看本次 `add_check` 对应的表。

@@ -72,12 +72,14 @@ d.capture("tendon")                                   # 截图到 <项目目录>
   - 块内的查询(`get` / `all` / `count` / `solve` 等)会先冲刷缓冲再执行,结果是实时的,但会打断批量;建模段里不要穿插查询。
   - 块内 Python 抛异常,还没发送的缓冲命令全部丢弃。
   - OSIS 执行失败抛 `BatchError`(带 OSIS 原文,不指明是哪条)。调试时在块末尾加 `pyosis.flush(isolate=True)`,失败时二分列出出错命令;二分会重发已成功的命令,非幂等的 create 可能误报,定位后删掉这行。
-- **禁止 `engine.new_project`**——始终在已打开的项目里工作;保存用 `engine.save_project()`。
+- **禁止 `engine.new_project`**——始终在已打开的项目里工作;保存用 `engine.save_project()`，不传路径，也不要用命令流发 `/Save`。
 - `engine.clear()` 清空整个模型,只出现在 `prep/main.py` 入口;其他地方要用先问用户。
 - `engine.model_summary()` 在部分 OSIS 版本上会在 `dynamic.count()` 抛"接口不通"(缺 `GetAllRespSpecInfo`);这时改用分项 `engine.node.count()` / `element.count()` / `material.count()` / `section.count()` / `load.count()` / `stage.count()`。
 - `engine.export_apdl(path)` 把前处理状态导出为 `.out`,`engine.import_apdl(path)` 读 `.out` / `.sml`。
 - PropertyManager 入口是 `engine.prop`,不是 `engine.property`。
 - `TendonPropManager.create_in` 位置序:name, mat, code, diameter, num, pipe, friction_coeff, deviation_coeff, …;便捷 `create` 是 name, s_type, mat, area 再接 create_in 余参。摩阻等系数的默认值是 1.0/0.0 占位,必须显式传。
+- `boundary.create_general(no, coor, x, y, z, rx, ry, rz, rw)` 第 2 个参数是坐标系编号，不是约束；约束一律用关键字传：`create_general(1, x=1, y=1, z=1, rx=1, ry=0, rz=0, rw=0)`。报「空间坐标系[1]不存在」就是把约束写到了第 2 个参数。
+- JTG D60-2004 的车道荷载没有内置等级，用自定义等级：`engine.live.grade.create_custom_nhwcd("公路一级04", qk=10500, L1=5, Pk1=180000, L2=50, Pk2=360000)`（N/m、m、N，中间跨径自动插值；公路-II 级取 0.75 倍）。
 - 很多荷载/边界参数默认值不是 0(如 `create_gravity` 的 `x_coeff`/`y_coeff` 默认 1.0、`create_spring` 刚度默认 10),用到的参数全部显式传。
 - `lc.gradient_temp` 读回是 list[dict],按 `entityNO` 取单条,禁止 print 全表。
 - 改构件厚度 `assign_component_thickness` 用 `op='a'`(再次调用即覆盖);`'s'` 在部分 OSIS 上报「编辑构件厚度有误」。
